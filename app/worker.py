@@ -448,7 +448,7 @@ def reconcile_finished_game(game: dict, data: dict, metrics: dict, now_iso: str,
         game_db.table("game_schedule").update(update_data).eq("game_key", game_key).execute()
         if parsed_league_id:
             try:
-                compute_advanced_stats(parsed_league_id)
+                compute_advanced_stats(parsed_league_id, [game_key])
             except Exception as e:
                 log.error("%s: advanced stats computation failed: %s", game_key, e)
     except Exception as e:
@@ -600,14 +600,14 @@ def poll_game(game: dict):
                 }).eq("game_key", game_key).execute()
 
                 # Game is final and stats are stored — recompute advanced
-                # metrics for the league now instead of requiring a manual
+                # metrics for this game now instead of requiring a manual
                 # backfill run. parsed_league_id is None if stats weren't
                 # actually available yet (game marked final before the box
                 # score was ready), so skip in that case.
                 if parsed_league_id:
                     try:
                         log.info("%s: computing advanced stats (league=%s)", game_key, parsed_league_id)
-                        compute_advanced_stats(parsed_league_id)
+                        compute_advanced_stats(parsed_league_id, [game_key])
                     except Exception as e:
                         log.error("%s: advanced stats computation failed: %s", game_key, e)
 

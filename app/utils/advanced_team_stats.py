@@ -1,3 +1,4 @@
+from app.utils.league_rows import fetch_league_rows
 from app.utils.supabase_queries import supabase
 
 
@@ -361,13 +362,12 @@ def write_team_advanced_to_supabase(team_id, updated_fields):
         return None
 
 
-def fetch_team_stats_for_league(league_id):
+def fetch_team_stats_for_league(league_id, game_keys=None):
     """
-    Fetch all team_stats rows for a given league
+    Fetch every team_stats row for a league, or only the given games' rows.
     """
     try:
-        result = supabase.table("team_stats").select("*").eq("league_id", league_id).execute()
-        return result.data if result.data else []
+        return fetch_league_rows(supabase, "team_stats", league_id, game_keys)
     except Exception as e:
         print(f"Error fetching team stats for league {league_id}: {e}")
         return []

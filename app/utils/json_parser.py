@@ -1234,6 +1234,7 @@ def run_from_excel(path: str, user_id: str = None):
     # Track processing stats
     skipped_count = 0
     processed_count = 0
+    processed_keys = []
     error_count = 0
     league_id_to_return = None
 
@@ -1337,6 +1338,7 @@ def run_from_excel(path: str, user_id: str = None):
                 organisation=organisation,
             )
             processed_count += 1
+            processed_keys.append(game_key)
         except Exception as e:
             error_count += 1
             print(f"❌ Error processing row {row_num}: {e}")
@@ -1353,10 +1355,10 @@ def run_from_excel(path: str, user_id: str = None):
     print(f"   Total rows: {len(df)}")
     print(f"{'='*60}")
 
-    # Compute advanced stats for all games in this league
-    if league_id_to_return:
+    # Compute advanced stats for the games just parsed
+    if league_id_to_return and processed_keys:
         try:
-            compute_advanced_stats(league_id_to_return)
+            compute_advanced_stats(league_id_to_return, processed_keys)
         except Exception as e:
             print("Error computing advanced stats:", e)
 
