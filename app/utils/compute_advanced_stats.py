@@ -73,7 +73,7 @@ def build_team_context(team_rows):
     return team_map
 
 
-def compute_advanced_stats(league_id):
+def compute_advanced_stats(league_id, game_keys=None):
     """
     Main coordinator function to compute both team and player advanced stats
     
@@ -87,6 +87,9 @@ def compute_advanced_stats(league_id):
     
     Args:
         league_id: The league ID to process
+        game_keys: Only these games. Pass this after parsing a game: nothing here
+            depends on other games, and a league can hold thousands of rows that
+            are each written on their own. Leave out to do the whole league.
     
     Returns:
         Dict with status, counts, and processing details
@@ -96,7 +99,7 @@ def compute_advanced_stats(league_id):
     try:
         # Step 1: Fetch all team rows
         print("   📊 Step 1: Fetching team stats...")
-        team_rows = fetch_team_stats_for_league(league_id)
+        team_rows = fetch_team_stats_for_league(league_id, game_keys)
         
         if not team_rows:
             print("   ⚠️  No team stats found for this league")
@@ -120,7 +123,7 @@ def compute_advanced_stats(league_id):
         
         # Step 3: Re-fetch UPDATED team stats (to include calculated fields like possessions)
         print("   📊 Step 3: Re-fetching updated team stats...")
-        updated_team_rows = fetch_team_stats_for_league(league_id)
+        updated_team_rows = fetch_team_stats_for_league(league_id, game_keys)
         
         if not updated_team_rows:
             print("   ❌ Failed to re-fetch team stats")
@@ -160,7 +163,7 @@ def compute_advanced_stats(league_id):
         
         # Step 5: Fetch all PLAYER rows
         print("   📊 Step 5: Fetching player stats...")
-        player_rows = fetch_player_stats_for_league(league_id)
+        player_rows = fetch_player_stats_for_league(league_id, game_keys)
         
         if not player_rows:
             print("   ⚠️  No player stats found for this league")
